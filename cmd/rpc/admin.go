@@ -546,9 +546,12 @@ func (s *Server) PeerBook(w http.ResponseWriter, _ *http.Request, _ httprouter.P
 	write(w, s.controller.P2P.GetBookPeers(), http.StatusOK)
 }
 
-// Config retrieves the node's configuration file
+// Config retrieves the node's configuration file with sensitive fields redacted
 func (s *Server) Config(w http.ResponseWriter, _ *http.Request, _ httprouter.Params) {
-	write(w, s.config, http.StatusOK)
+	redacted := s.config
+	redacted.DataDirPath = "***"
+	redacted.FaucetAddress = "***"
+	write(w, redacted, http.StatusOK)
 }
 
 // txHandler is a helper function that abstracts common workflows of sending transactions.

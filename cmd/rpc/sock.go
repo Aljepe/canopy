@@ -88,7 +88,7 @@ func NewRCManager(controller *controller.Controller, config lib.Config, logger l
 		subscribers:                make(map[uint64][]*RCSubscriber),
 		l:                          controller.Mutex,
 		afterRCUpdate:              controller.UpdateRootChainInfo,
-		upgrader:                   websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }},
+		upgrader:                   websocket.Upgrader{},
 		log:                        logger,
 		rcSubscriberReadLimitBytes: readLimit,
 		rcSubscriberWriteTimeout:   writeTimeout,

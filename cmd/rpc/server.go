@@ -81,8 +81,8 @@ func (s *Server) Start() {
 	hostport := strings.Split(s.config.ListenAddress, ":")
 	// Start the Query and Admin RPC servers concurrently
 	go s.startRPC(createRouter(s), hostport[0], s.config.RPCPort)
-	go s.startRPC(createAdminRouter(s), hostport[0], s.config.AdminPort)
-	go s.startRPC(createDebugRouter(), hostport[0], s.config.ProfilingPort)
+	go s.startAdminRPC(createAdminRouter(s), hostport[0], s.config.AdminPort)
+	go s.startAdminRPC(createDebugRouter(), hostport[0], s.config.ProfilingPort)
 
 	// Start tasks to update poll results and poll root chain information
 	go s.updatePollResults()
@@ -102,10 +102,10 @@ func (s *Server) Start() {
 	s.startStaticFileServers()
 }
 
-// startRPC starts an RPC server with the provided router and port
+// startRPC starts a public RPC server with permissive CORS for query endpoints
 func (s *Server) startRPC(router *httprouter.Router, host, port string) {
 
-	// Create CORS policy
+	// Create CORS policy - public query endpoints need broad access for web wallets and explorers
 	cor := cors.New(cors.Options{
 		AllowedOrigins: []string{"*"},
 		AllowedMethods: []string{"GET", "OPTIONS", "POST"},
@@ -122,6 +122,23 @@ func (s *Server) startRPC(router *httprouter.Router, host, port string) {
 		ReadTimeout:       timeout,
 		WriteTimeout:      timeout,
 		Handler:           cor.Handler(router),
+	}).ListenAndServe().Error())
+}
+
+// startAdminRPC starts an admin/debug RPC server bound to localhost only
+func (s *Server) startAdminRPC(router *httprouter.Router, _ string, port string) {
+
+	// Create a default timeout for HTTP requests
+	timeout := time.Duration(s.config.TimeoutS) * time.Second
+
+	// Start admin RPC server bound to localhost - these endpoints must not be network-exposed
+	s.logger.Infof("Starting admin RPC server at 127.0.0.1:%s", port)
+	s.logger.Fatal((&http.Server{
+		Addr:              "127.0.0.1" + colon + port,
+		ReadHeaderTimeout: timeout,
+		ReadTimeout:       timeout,
+		WriteTimeout:      timeout,
+		Handler:           router,
 	}).ListenAndServe().Error())
 }
 
