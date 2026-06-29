@@ -194,6 +194,7 @@ func (b *BFT) CheckReplicaMessage(x *Message, params *validateMessageParams) lib
 
 // SignBytes() returns the canonical bytes representation of a Message used as input for a digital signature
 func (x *Message) SignBytes() (signBytes []byte) {
+	var err lib.ErrorI
 	switch {
 	case x.IsProposerMessage():
 		// create a clone of the Message object without the QC and signature
@@ -215,7 +216,10 @@ func (x *Message) SignBytes() (signBytes []byte) {
 				Signature:   x.Qc.Signature,
 			}
 		}
-		signBytes, _ = lib.Marshal(msg)
+		signBytes, err = lib.Marshal(msg)
+		if err != nil {
+			panic("Message.SignBytes (proposer): marshal failed: " + err.Error())
+		}
 	case x.IsReplicaMessage():
 		// the sign bytes function is used prior to the
 		// QC.checkBasic() - thus this is good defensive coding
@@ -229,7 +233,10 @@ func (x *Message) SignBytes() (signBytes []byte) {
 			ProposerKey: x.Qc.ProposerKey,
 		}).SignBytes()
 	case x.IsPacemakerMessage():
-		signBytes, _ = lib.Marshal(&Message{Header: x.Header})
+		signBytes, err = lib.Marshal(&Message{Header: x.Header})
+		if err != nil {
+			panic("Message.SignBytes (pacemaker): marshal failed: " + err.Error())
+		}
 	}
 	return
 }

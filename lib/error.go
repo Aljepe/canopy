@@ -793,7 +793,10 @@ func ErrMempoolStopSignal() ErrorI {
 }
 
 func ErrInvalidParams(err error) ErrorI {
-	bz, _ := MarshalJSON(err)
+	bz, e := MarshalJSON(err)
+	if e != nil {
+		return NewError(CodeInvalidParams, RPCModule, fmt.Sprintf("invalid params: %s", err.Error()))
+	}
 	return NewError(CodeInvalidParams, RPCModule, fmt.Sprintf("invalid params: %s", string(bz)))
 }
 
