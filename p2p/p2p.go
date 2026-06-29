@@ -576,7 +576,11 @@ func (p *P2P) SelfSend(fromPublicKey []byte, topic lib.Topic, payload proto.Mess
 	p.log.Debugf("Self sending %s message", topic)
 	// non blocking
 	go func() {
-		bz, _ := lib.Marshal(payload)
+		bz, err := lib.Marshal(payload)
+		if err != nil {
+			p.log.Errorf("SelfSend marshal failed for topic %s: %s", topic, err.Error())
+			return
+		}
 		m := &lib.MessageAndMetadata{
 			Message: bz,
 			Sender:  &lib.PeerInfo{Address: &lib.PeerAddress{PublicKey: fromPublicKey}},
