@@ -173,7 +173,7 @@ func (s *Server) TransactionStake(w http.ResponseWriter, r *http.Request, _ http
 			return nil, err
 		}
 		// Convert comma separated string of committees to uint64
-		committees, err := stringToCommittees(ptr.Committees)
+		committees, err := StringToCommittees(ptr.Committees)
 		if err != nil {
 			return nil, err
 		}
@@ -202,7 +202,7 @@ func (s *Server) TransactionEditStake(w http.ResponseWriter, r *http.Request, _ 
 			return nil, err
 		}
 		// Convert comma separated string of committees to uint64
-		committees, err := stringToCommittees(ptr.Committees)
+		committees, err := StringToCommittees(ptr.Committees)
 		if err != nil {
 			return nil, err
 		}
@@ -297,12 +297,7 @@ func (s *Server) TransactionDAOTransfer(w http.ResponseWriter, r *http.Request, 
 func (s *Server) TransactionSubsidy(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	// Call the transaction handler with a callback that creates the transaction
 	s.txHandler(w, r, func(p crypto.PrivateKeyI, ptr *txRequest) (lib.TransactionI, error) {
-		// Create a default chainid of 0
-		chainId := uint64(0)
-		// Convert comma separated string of committees to uint64
-		if c, err := stringToCommittees(ptr.Committees); err == nil {
-			chainId = c[0]
-		}
+		chainId := chainIdFromCommittees(ptr.Committees)
 		// Retrieve the fee required for this type of transaction
 		if err := s.getFeeFromState(ptr, fsm.MessageSubsidyName); err != nil {
 			return nil, err
@@ -316,12 +311,7 @@ func (s *Server) TransactionSubsidy(w http.ResponseWriter, r *http.Request, _ ht
 func (s *Server) TransactionCreateOrder(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	// Call the transaction handler with a callback that creates the transaction
 	s.txHandler(w, r, func(p crypto.PrivateKeyI, ptr *txRequest) (lib.TransactionI, error) {
-		// Create a default chainid of 0
-		chainId := uint64(0)
-		// Convert comma separated string of committees to uint64
-		if c, err := stringToCommittees(ptr.Committees); err == nil {
-			chainId = c[0]
-		}
+		chainId := chainIdFromCommittees(ptr.Committees)
 		// Retrieve the fee required for this type of transaction
 		if err := s.getFeeFromState(ptr, fsm.MessageCreateOrderName); err != nil {
 			return nil, err
@@ -335,12 +325,7 @@ func (s *Server) TransactionCreateOrder(w http.ResponseWriter, r *http.Request, 
 func (s *Server) TransactionEditOrder(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	// Call the transaction handler with a callback that creates the transaction
 	s.txHandler(w, r, func(p crypto.PrivateKeyI, ptr *txRequest) (lib.TransactionI, error) {
-		// Create a default chainid of 0
-		chainId := uint64(0)
-		// Convert comma separated string of committees to uint64
-		if c, err := stringToCommittees(ptr.Committees); err == nil {
-			chainId = c[0]
-		}
+		chainId := chainIdFromCommittees(ptr.Committees)
 		if err := s.getFeeFromState(ptr, fsm.MessageEditOrderName); err != nil {
 			return nil, err
 		}
@@ -353,12 +338,7 @@ func (s *Server) TransactionEditOrder(w http.ResponseWriter, r *http.Request, _ 
 func (s *Server) TransactionDeleteOrder(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	// Call the transaction handler with a callback that creates the transaction
 	s.txHandler(w, r, func(p crypto.PrivateKeyI, ptr *txRequest) (lib.TransactionI, error) {
-		// Create a default chainid of 0
-		chainId := uint64(0)
-		// Convert comma separated string of committees to uint64
-		if c, err := stringToCommittees(ptr.Committees); err == nil {
-			chainId = c[0]
-		}
+		chainId := chainIdFromCommittees(ptr.Committees)
 		// Retrieve the fee required for this type of transaction
 		if err := s.getFeeFromState(ptr, fsm.MessageDeleteOrderName); err != nil {
 			return nil, err
@@ -372,12 +352,7 @@ func (s *Server) TransactionDeleteOrder(w http.ResponseWriter, r *http.Request, 
 func (s *Server) TransactionDexLimitOrder(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	// Call the transaction handler with a callback that creates the transaction
 	s.txHandler(w, r, func(p crypto.PrivateKeyI, ptr *txRequest) (lib.TransactionI, error) {
-		// Create a default chainid of 0
-		chainId := uint64(0)
-		// Convert comma separated string of committees to uint64
-		if c, err := stringToCommittees(ptr.Committees); err == nil {
-			chainId = c[0]
-		}
+		chainId := chainIdFromCommittees(ptr.Committees)
 		// Retrieve the fee required for this type of transaction
 		if err := s.getFeeFromState(ptr, fsm.MessageDexLimitOrderName); err != nil {
 			return nil, err
@@ -391,12 +366,7 @@ func (s *Server) TransactionDexLimitOrder(w http.ResponseWriter, r *http.Request
 func (s *Server) TransactionDexLiquidityDeposit(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	// Call the transaction handler with a callback that creates the transaction
 	s.txHandler(w, r, func(p crypto.PrivateKeyI, ptr *txRequest) (lib.TransactionI, error) {
-		// Create a default chainid of 0
-		chainId := uint64(0)
-		// Convert comma separated string of committees to uint64
-		if c, err := stringToCommittees(ptr.Committees); err == nil {
-			chainId = c[0]
-		}
+		chainId := chainIdFromCommittees(ptr.Committees)
 		// Retrieve the fee required for this type of transaction
 		if err := s.getFeeFromState(ptr, fsm.MessageDexLiquidityDepositName); err != nil {
 			return nil, err
@@ -410,12 +380,7 @@ func (s *Server) TransactionDexLiquidityDeposit(w http.ResponseWriter, r *http.R
 func (s *Server) TransactionDexLiquidityWithdraw(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	// Call the transaction handler with a callback that creates the transaction
 	s.txHandler(w, r, func(p crypto.PrivateKeyI, ptr *txRequest) (lib.TransactionI, error) {
-		// Create a default chainid of 0
-		chainId := uint64(0)
-		// Convert comma separated string of committees to uint64
-		if c, err := stringToCommittees(ptr.Committees); err == nil {
-			chainId = c[0]
-		}
+		chainId := chainIdFromCommittees(ptr.Committees)
 		// Retrieve the fee required for this type of transaction
 		if err := s.getFeeFromState(ptr, fsm.MessageDexLiquidityWithdrawName); err != nil {
 			return nil, err
@@ -613,55 +578,38 @@ func (s *Server) txHandler(w http.ResponseWriter, r *http.Request, callback func
 
 // AddVote adds a vote to a proposal
 func (s *Server) AddVote(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
-	// Initialize a map to hold government proposals.
-	proposals := make(fsm.GovProposals)
-	// Load existing proposals from a file
-	if err := proposals.NewFromFile(s.config.DataDirPath); err != nil {
-		write(w, err, http.StatusInternalServerError)
-		return
-	}
-	// Create a new instance of voteRequest to hold the incoming request data.
-	j := new(voteRequest)
-	// Unmarshal the request body into the voteRequest struct
-	if !unmarshal(w, r, j) {
-		return
-	}
-	if err := proposals.Add(j.Proposal, j.Approve); err != nil {
-		write(w, err, http.StatusInternalServerError)
-		return
-	}
-	// Save the updated proposals back to the file system
-	if err := proposals.SaveToFile(s.config.DataDirPath); err != nil {
-		write(w, err, http.StatusInternalServerError)
-		return
-	}
-	// Respond with a success status and the vote request data if everything succeeds
-	write(w, j, http.StatusOK)
+	s.voteHandler(w, r, func(proposals fsm.GovProposals, j *voteRequest) error {
+		return proposals.Add(j.Proposal, j.Approve)
+	})
 }
 
 // DelVote removes a vote from a proposal
 func (s *Server) DelVote(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
-	// Initialize a map to hold government proposals.
+	s.voteHandler(w, r, func(proposals fsm.GovProposals, j *voteRequest) error {
+		proposals.Del(j.Proposal)
+		return nil
+	})
+}
+
+// voteHandler abstracts the common load-proposals, unmarshal, mutate, save workflow
+func (s *Server) voteHandler(w http.ResponseWriter, r *http.Request, mutate func(fsm.GovProposals, *voteRequest) error) {
 	proposals := make(fsm.GovProposals)
-	// Load existing proposals from a file
 	if err := proposals.NewFromFile(s.config.DataDirPath); err != nil {
 		write(w, err, http.StatusInternalServerError)
 		return
 	}
-	// Create a new instance of voteRequest to hold the incoming request data.
 	j := new(voteRequest)
-	// Unmarshal the request body into the voteRequest struct
 	if !unmarshal(w, r, j) {
 		return
 	}
-	// Delete the proposal vote
-	proposals.Del(j.Proposal)
-	// Save the updated proposals back to the file system
+	if err := mutate(proposals, j); err != nil {
+		write(w, err, http.StatusInternalServerError)
+		return
+	}
 	if err := proposals.SaveToFile(s.config.DataDirPath); err != nil {
 		write(w, err, http.StatusInternalServerError)
 		return
 	}
-	// Respond with a success status and the vote request data if everything succeeds
 	write(w, j, http.StatusOK)
 }
 
@@ -800,26 +748,6 @@ func (s *Server) keystoreHandler(w http.ResponseWriter, r *http.Request, callbac
 		return
 	}
 	write(w, p, http.StatusOK)
-}
-
-// stringToCommittees converts a comma separated string of committees to uint64
-func stringToCommittees(s string) (committees []uint64, error error) {
-	i, err := strconv.ParseUint(s, 10, 64) // single int is an option for subsidy txn
-	if err == nil {
-		return []uint64{i}, nil
-	}
-	commaSeparatedArr := strings.Split(strings.ReplaceAll(s, " ", ""), ",")
-	if len(commaSeparatedArr) == 0 {
-		return nil, lib.ErrStringToCommittee(s)
-	}
-	for _, c := range commaSeparatedArr {
-		ui, e := strconv.ParseUint(c, 10, 64)
-		if e != nil {
-			return nil, e
-		}
-		committees = append(committees, ui)
-	}
-	return
 }
 
 // getAddressFromNickname retrieves the account address for the supplied nickname
