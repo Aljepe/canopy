@@ -472,6 +472,14 @@ func write(w http.ResponseWriter, payload any, code int) {
 	}
 }
 
+// chainIdFromCommittees extracts the first committee ID from a comma-separated string, defaulting to 0 on error
+func chainIdFromCommittees(s string) uint64 {
+	if c, err := StringToCommittees(s); err == nil {
+		return c[0]
+	}
+	return 0
+}
+
 // StringToCommittees converts a comma separated string of committees to uint64
 func StringToCommittees(s string) (committees []uint64, error error) {
 	// Do not convert a single int - a single int is an option for subsidy txn
